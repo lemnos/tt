@@ -1,4 +1,4 @@
-module tt
+module github.com/lemnos/tt
 
 go 1.17
 
