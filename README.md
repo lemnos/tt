@@ -6,6 +6,12 @@ A terminal based typing test.
 
 # Installation
 
+## Go Install
+
+```
+go install github.com/lemnos/tt@latest # Or replace latest w/ preferred version 
+```
+
 ## Linux
 
 ```
