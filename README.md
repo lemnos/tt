@@ -4,6 +4,8 @@ A terminal based typing test.
 
 ![](demo.gif)
 
+By default, generated word lists now include random common punctuation (periods, commas, semicolons, etc.) after some words for a more natural typing experience.
+
 # Installation
 
 ## Linux

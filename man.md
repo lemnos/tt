@@ -21,6 +21,8 @@ usage: tt \[OPTION\]... \[FILE\]
   test. Each paragraph of the input is treated as a segment unless '-multi' is
   supplied in which case each paragraph is treated as a separate test. 
 
+  By default, generated word lists now include random common punctuation (periods, commas, semicolons, etc.) after some words for a more natural typing experience.
+
 # OPTIONS
 
 ## Modes
