@@ -25,7 +25,7 @@ func init() {
 }
 
 type cell struct {
-	c	  rune
+	c     rune
 	style tcell.Style
 }
 
@@ -84,13 +84,24 @@ func randomText(n int, words []string) string {
 	r := ""
 
 	var last string
+	punctuations := []string{"", ".", ",", ";", ":", "?", "!", ")", "]", "}", "(", "[", "{", `"`, "'"}
+
 	for i := 0; i < n; i++ {
 		w := words[rand.Int()%len(words)]
 		for last == w {
 			w = words[rand.Int()%len(words)]
 		}
 
-		r += w
+		punct := ""
+
+		// Only add punctuation if:
+		// - it's the 6th word in a group (i+1 % 6 == 0)
+		// - and NOT the last word overall
+		if (i+1)%6 == 0 && i != n-1 {
+			punct = punctuations[rand.Int()%len(punctuations)]
+		}
+
+		r += w + punct
 		if i != n-1 {
 			r += " "
 		}
