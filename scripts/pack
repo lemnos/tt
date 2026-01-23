@@ -1,7 +1,5 @@
 #!/bin/sh
 
-[ $# -gt 0 ] || { echo "Usage: $0 <path>... > packed.go"; exit 1; }
-
 cat <<!
 package main
 
@@ -22,9 +20,11 @@ func readPackedFile(path string) []byte {
 !
 
 printf "var packedFiles = map[string]string{\n"
-find "$@" -type f|while read f; do
-	printf "\t\"$f\": \""
-	openssl base64 -A < "$f"
-	printf "\",\n"
-done
+if [ $# -gt 0 ]; then
+	find "$@" -type f|while read f; do
+		printf "\t\"$f\": \""
+		openssl base64 -A < "$f"
+		printf "\",\n"
+	done
+fi
 printf "}"

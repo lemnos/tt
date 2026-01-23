@@ -292,12 +292,28 @@ func main() {
 	flag.Parse()
 
 	if listFlag != "" {
+		resources := make(map[string]bool)
 		prefix := listFlag + "/"
 		for path, _ := range packedFiles {
 			if strings.Index(path, prefix) == 0 {
 				_, f := filepath.Split(path)
-				fmt.Println(f)
+				resources[f] = true
 			}
+		}
+
+		for _, d := range CONFIG_DIRS {
+			files, err := ioutil.ReadDir(filepath.Join(d, listFlag))
+			if err == nil {
+				for _, f := range files {
+					if !f.IsDir() {
+						resources[f.Name()] = true
+					}
+				}
+			}
+		}
+
+		for f := range resources {
+			fmt.Println(f)
 		}
 
 		os.Exit(0)

@@ -170,24 +170,28 @@ tt ~/war_and_peace.txt -start 1
 Produces a test consisting of 40 random words draw from 
 the system dictionary (similar to 'tt -n 40').
 ```
-shuf -n 40 /usr/share/dict/words|tt
+shuf -n 40 /usr/share/dict/words | tt
 ```
 
 Starts a test consisting of two randomly drawn quotes from api.quotable.io and
 prints the output of each test to STDOUT in csv format.
 ```
-curl https://api.quotable.io/quotes|\
-    jq '[.results[]|.text=.content|.attribution=.author][:2]'|\
-    tt -quotes - -norreport -csv
+curl -L api.quotable.io/quotes \
+| jq -M '[.results[]|.text=.content|.attribution=.author][:2]' \
+| tt -quotes - -norreport -csv
+```
+
+Starts a test consisting of a randomly drawn quote from "The Matrix" movies.
+```
+fortune matrix | tt -bold -showwpm -theme matrix -w "$[COLUMNS/2]"
 ```
 
 Starts a new typing test which uses the tt source as input:
 
 ```
-curl -LsS https://raw.githubusercontent.com/lemnos/tt/master/src/tt.go | head -n 20 | tt -noskip -raw
+curl -L raw.githubusercontent.com/lemnos/tt/master/src/tt.go \
+| head -n 20 | tt -noskip -raw
 ```
-
-Modify to taste.
 
 # PATHS
 
@@ -195,10 +199,12 @@ Modify to taste.
   not exist, the following directories are searched for a file with the given
   name before falling back to internal resources:
 
-  ~/.tt/words\
-  ~/.tt/themes\
-  /etc/tt/words\
-  /etc/tt/themes
+  ~/.config/tt/words/\
+  ~/.config/tt/themes/\
+  /usr/local/tt/words/\
+  /usr/local/tt/themes/\
+  /etc/tt/words/\
+  /etc/tt/themes/\
 
 # KEYS
 
@@ -206,7 +212,7 @@ Modify to taste.
   **C-c: ** Terminates tt\
   **C-backspace: ** Deletes the previous word\
   **right** Move to the next test.\
-  **left** Move to the previous test.
+  **left** Move to the previous test.\
 
 # AUTHOR
 
@@ -215,9 +221,12 @@ Aetnaeus (aetnaeus@protonmail.com)
 # SEE ALSO
 
 ## Project Page
+    https://github.com/dardo82/tt
 
+    Originally forked from
     https://github.com/lemnos/tt
 
 # LICENSE
 
 MIT
+
