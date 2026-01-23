@@ -18,9 +18,26 @@ var CONFIG_DIRS []string
 func init() {
 	home, _ := os.LookupEnv("HOME")
 
+	// XDG Base Directory Specification
+	xdgConfigHome, _ := os.LookupEnv("XDG_CONFIG_HOME")
+	if xdgConfigHome == "" {
+		xdgConfigHome = filepath.Join(home, ".config")
+	}
+
+	xdgDataHome, _ := os.LookupEnv("XDG_DATA_HOME")
+	if xdgDataHome == "" {
+		xdgDataHome = filepath.Join(home, ".local", "share")
+	}
+
 	CONFIG_DIRS = []string{
-		filepath.Join(home, ".tt"),
-		"/etc/tt",
+		".", // Current directory first for local overrides
+		filepath.Join(xdgConfigHome, "tt"),
+		filepath.Join(xdgDataHome, "tt"),
+		filepath.Join(home, ".tt"),                 // Legacy config directory
+		filepath.Join(home, ".local", "share", "tt"), // Legacy data directory
+		"/usr/local/share/tt",                      // System-wide data
+		"/usr/share/tt",                            // System-wide data
+		"/etc/tt",                                  // System-wide config
 	}
 }
 

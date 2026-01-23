@@ -9,18 +9,21 @@ all:
 install:
 	install -d $(DESTDIR)$(PREFIX)/bin
 	install -d $(DESTDIR)$(PREFIX)/share/man/man1
+	install -d $(DESTDIR)$(PREFIX)/share/tt
 	install -m755 bin/tt $(DESTDIR)$(PREFIX)/bin
 	install -m644 tt.1.gz $(DESTDIR)$(PREFIX)/share/man/man1
+	cp -r themes words quotes $(DESTDIR)$(PREFIX)/share/tt
 
 .PHONY: uninstall
 uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/bin/tt
 	rm -f $(DESTDIR)$(PREFIX)/share/man/man1/tt.1.gz
+	rm -rf $(DESTDIR)$(PREFIX)/share/tt
 
 .PHONY: assets
 assets:
 	python3 ./scripts/themegen.py
-	./scripts/pack themes/ words/ quotes/ > src/packed.go
+	./scripts/pack > src/packed.go
 	pandoc -s -t man -o - man.md|gzip > tt.1.gz
 
 .PHONY: rel

@@ -69,9 +69,10 @@ other *nix tools. With a little shell scripting most features the user can
 conceive of should be possible to implement. Below are some simple examples of
 what can be achieved.
 
- - `shuf -n 40 /usr/share/dict/words|tt`  Produces a test consisting of 40 random words drawn from your system's dictionary.
- - `curl http://api.quotable.io/random|jq '[.text=.content|.attribution=.author]'|tt -quotes -` Produces a test consisting of a random quote.
+ - `shuf -n 40 /usr/share/dict/words | tt` Produces a test consisting of 40 random words drawn from your system's dictionary.
+ - `curl http://api.quotable.io/random | jq -M '[.text=.content|.attribution=.author]'|tt -quotes -` Produces a test consisting of a random quote.
  - `alias ttd='tt -csv >> ~/wpm.csv'` Creates an alias called ttd which keeps a log of progress in your home directory`.
+ - `fortune matrix | tt -bold -blockcursor -showwpm -theme matrix -w "$[COLUMNS/2]"` Produces a test consisting of a random "The Matrix" quote.
 
 The default behaviour is equivalent to `tt -n 50`.
 
@@ -79,7 +80,8 @@ See `-help` for an exhaustive list of options.
 
 ## Configuration
 
-Custom themes and word lists can be defined in `~/.tt/themes` and `~/.tt/words`
+Custom themes and word lists can be defined in `~/.config/tt/themes` and `~/.config/tt/words`
 and used in conjunction with the `-theme` and `-words` flags. A list of
 preloaded themes and word lists can be found in `words/` and `themes/` and are
 accessible by default using the respective flags.
+
