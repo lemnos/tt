@@ -181,6 +181,8 @@ File Mode
                         reset progress on a given file.
 Aesthetics
     -showwpm            Display WPM whilst typing.
+    -fingers            Display finger hints.
+    -visual             Display visual hand hints.
     -theme THEMEFILE    The theme to use. 
     -w                  The maximum line length in characters. This option is 
     -notheme            Attempt to use the default terminal theme. 
@@ -251,6 +253,8 @@ func main() {
 
 	var themeName string
 	var showWpm bool
+	var showFingers bool
+	var showVisual bool
 	var multiMode bool
 	var versionFlag bool
 	var boldFlag bool
@@ -271,6 +275,8 @@ func main() {
 	flag.StringVar(&quoteFile, "quotes", "", "")
 
 	flag.BoolVar(&showWpm, "showwpm", false, "")
+	flag.BoolVar(&showFingers, "fingers", false, "")
+	flag.BoolVar(&showVisual, "visual", false, "")
 	flag.BoolVar(&noSkip, "noskip", false, "")
 	flag.BoolVar(&normalCursor, "blockcursor", false, "")
 	flag.BoolVar(&noBackspace, "nobackspace", false, "")
@@ -381,6 +387,8 @@ func main() {
 	typer.DisableBackspace = noBackspace
 	typer.BlockCursor = normalCursor
 	typer.ShowWpm = showWpm
+	typer.ShowFingers = showFingers
+	typer.ShowVisual = showVisual
 
 	if timeout != -1 {
 		timeout *= 1E9

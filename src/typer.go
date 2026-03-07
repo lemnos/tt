@@ -36,6 +36,8 @@ type typer struct {
 	OnStart          func()
 	SkipWord         bool
 	ShowWpm          bool
+	ShowFingers      bool
+	ShowVisual       bool
 	DisableBackspace bool
 	BlockCursor      bool
 	tty              io.Writer
@@ -256,6 +258,65 @@ func (t *typer) start(s string, timeLimit time.Duration, startImmediately bool, 
 			if duration > 1e7 { //Avoid flashing large numbers on test start.
 				wpm := int((float64(ncorrect) / 5) / (float64(duration) / 60e9))
 				drawString(t.Scr, x+nc/2-4, y-2, fmt.Sprintf("WPM: %-10d\n", wpm), -1, t.defaultStyle)
+			}
+		}
+
+		if idx < len(text) {
+			finger := getFingerForRune(text[idx])
+			if finger == "Thumb" {
+				// Determine which hand was last used
+				var lastHand string
+				searchIdx := idx - 1
+				
+				// Search backwards for the last non-space, non-thumb character
+				for searchIdx >= 0 {
+					prevChar := text[searchIdx]
+					if prevChar != ' ' && prevChar != '\n' {
+						prevFinger := getFingerForRune(prevChar)
+						if prevFinger != "Thumb" {
+							lastHand = getHandForFinger(prevFinger)
+							if lastHand != "" {
+								break
+							}
+						}
+					}
+					searchIdx--
+				}
+
+				if lastHand == "Left" {
+					finger = "Right Thumb"
+				} else if lastHand == "Right" {
+					finger = "Left Thumb"
+				} else {
+					// Default to right thumb if no previous context
+					finger = "Right Thumb"
+				}
+			}
+
+			if finger != "" {
+				if t.ShowFingers {
+					fw, _ := calcStringDimensions(finger)
+					drawString(t.Scr, x+nc/2-fw/2, y+nr+ah+2, finger, -1, t.defaultStyle)
+				}
+
+				if t.ShowVisual {
+					hw := 67
+					hx := (sw - hw) / 2
+					
+					// Prefer pinning to bottom of screen
+					hy := sh - len(handsArt) - 1
+					
+					// If pinning to bottom overlaps with text block, try directly below text
+					textBottom := y + nr + ah + 1
+					if hy <= textBottom {
+						hy = textBottom + 1
+					}
+
+					// Ensure we don't draw off-screen
+					if hy+len(handsArt) <= sh {
+						drawHands(t.Scr, hx, hy, finger, t.defaultStyle, t.currentWordStyle)
+					}
+				}
 			}
 		}
 
