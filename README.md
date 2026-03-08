@@ -56,13 +56,31 @@ options.
 - `C-c` exits the test.
 - `right` moves to the next test.
 - `left` moves to the previous test.
+- On the report screen: `q` quits, `n` advances to the next level (level mode), any other key starts a new test.
+
+## Levels
+
+`tt -level N` starts a progressive typing lesson. Each level introduces new
+keys while reinforcing previous ones, starting from the home row anchors (f j)
+and building up to the full keyboard across 16 levels. Use `tt -list levels` to
+see all available levels.
+
+After completing a level, the report screen shows `[q]` to quit or `[n]` to
+advance to the next level.
+
+## Finger Hints
+
+`tt -fingers` displays which finger should be used for the current character.
+`tt -visual` shows a visual hand diagram highlighting the active finger.
 
 ## Examples
 
  - `tt -quotes en` Starts quote mode with the builtin quote list 'en'.
+ - `tt -level 1` Starts a progressive lesson beginning with the home row anchors (f j).
  - `tt -n 10 -g 5` produces a test consisting of 50 randomly drawn words in 5 groups of 10 words each.
  - `tt -t 10` starts a timed test lasting 10 seconds.
  - `tt -theme gruvbox` Starts tt with the gruvbox theme.
+ - `tt -fingers -visual` Starts tt with finger position hints and visual hand diagram.
 
 `tt` is designed to be easily scriptable and integrate nicely with
 other *nix tools. With a little shell scripting most features the user can
