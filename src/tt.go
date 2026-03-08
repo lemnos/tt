@@ -86,7 +86,13 @@ func exit(rc int) {
 	os.Exit(rc)
 }
 
-func showReport(scr tcell.Screen, cpm, wpm int, accuracy float64, attribution string, mistakes []mistake) {
+const (
+	ReportNext = iota
+	ReportQuit
+	ReportNextLevel
+)
+
+func showReport(scr tcell.Screen, cpm, wpm int, accuracy float64, attribution string, mistakes []mistake, isLevelMode bool) int {
 	mistakeStr := ""
 	if attribution != "" {
 		attribution = "\n\nAttribution: " + attribution
@@ -102,7 +108,12 @@ func showReport(scr tcell.Screen, cpm, wpm int, accuracy float64, attribution st
 		}
 	}
 
-	report := fmt.Sprintf("WPM:         %d\nCPM:         %d\nAccuracy:    %.2f%%%s%s", wpm, cpm, accuracy, mistakeStr, attribution)
+	hints := "\n\n[q] quit"
+	if isLevelMode {
+		hints += "  [n] next level"
+	}
+
+	report := fmt.Sprintf("WPM:         %d\nCPM:         %d\nAccuracy:    %.2f%%%s%s%s", wpm, cpm, accuracy, mistakeStr, attribution, hints)
 
 	scr.Clear()
 	drawStringAtCenter(scr, report, tcell.StyleDefault)
@@ -110,10 +121,20 @@ func showReport(scr tcell.Screen, cpm, wpm int, accuracy float64, attribution st
 	scr.Show()
 
 	for {
-		if key, ok := scr.PollEvent().(*tcell.EventKey); ok && key.Key() == tcell.KeyEscape {
-			return
-		} else if ok && key.Key() == tcell.KeyCtrlC {
+		ev, ok := scr.PollEvent().(*tcell.EventKey)
+		if !ok {
+			continue
+		}
+
+		switch {
+		case ev.Key() == tcell.KeyCtrlC:
 			exit(1)
+		case ev.Key() == tcell.KeyEscape || ev.Rune() == 'q':
+			return ReportQuit
+		case isLevelMode && ev.Rune() == 'n':
+			return ReportNextLevel
+		default:
+			return ReportNext
 		}
 	}
 }
@@ -164,6 +185,9 @@ func createTyper(scr tcell.Screen, bold bool, themeName string) *typer {
 var usage = `usage: tt [options] [file]
 
 Modes
+    -level  N           Starts a progressive typing lesson. Each level
+                        introduces new keys while reinforcing previous ones.
+                        Use '-list levels' to see all available levels.
     -words  WORDFILE    Specifies the file from which words are randomly
                         drawn (default: 1000en).
     -quotes QUOTEFILE   Starts quote mode in which quotes are randomly drawn
@@ -212,7 +236,7 @@ Scripting
 
 Misc
     -list TYPE          Lists internal resources of the given type.
-                        TYPE=[themes|quotes|words]
+                        TYPE=[themes|quotes|words|levels]
 
 Version
     -v                  Print the current version.
@@ -258,6 +282,7 @@ func main() {
 	var multiMode bool
 	var versionFlag bool
 	var boldFlag bool
+	var levelFlag int
 
 	var err error
 	var testFn func() []segment
@@ -292,12 +317,18 @@ func main() {
 	flag.BoolVar(&rawMode, "raw", false, "")
 	flag.BoolVar(&multiMode, "multi", false, "")
 	flag.StringVar(&themeName, "theme", "default", "")
+	flag.IntVar(&levelFlag, "level", 0, "")
 	flag.StringVar(&listFlag, "list", "", "")
 
 	flag.Usage = func() { os.Stdout.Write([]byte(usage)) }
 	flag.Parse()
 
 	if listFlag != "" {
+		if listFlag == "levels" {
+			printLevels()
+			os.Exit(0)
+		}
+
 		prefix := listFlag + "/"
 		for path, _ := range packedFiles {
 			if strings.Index(path, prefix) == 0 {
@@ -333,6 +364,11 @@ func main() {
 	}
 
 	switch {
+	case levelFlag > 0:
+		if levelFlag > levelRange() {
+			die("Level %d does not exist. Use '-list levels' to see available levels (1-%d).", levelFlag, levelRange())
+		}
+		testFn = generateLevelTest(levelFlag-1, n, g)
 	case wordFile != "":
 		testFn = generateWordTest(wordFile, n, g)
 	case quoteFile != "":
@@ -433,7 +469,19 @@ func main() {
 				if len(tests[idx]) == 1 {
 					attribution = tests[idx][0].Attribution
 				}
-				showReport(scr, cpm, wpm, accuracy, attribution, mistakes)
+				action := showReport(scr, cpm, wpm, accuracy, attribution, mistakes, levelFlag > 0)
+				switch action {
+				case ReportQuit:
+					exit(0)
+				case ReportNextLevel:
+					if levelFlag > 0 && levelFlag < levelRange() {
+						levelFlag++
+						testFn = generateLevelTest(levelFlag-1, n, g)
+						tests = nil
+						idx = 0
+						continue
+					}
+				}
 			}
 			if oneShotMode {
 				exit(0)
